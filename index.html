@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Event Management Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+
+        .legend-present { background: #d4edda; color: #155724; }
+        .legend-absent { background: #f8d7da; color: #721c24; }
+        .legend-excused { background: #ffeaa7; color: #8c7200; }
+        .legend-activity { background: #fff3cd; color: #856404; }
+        .legend-followup { background: #e2d9f3; color: #5a2d91; }
+
+        .controls {
+            padding: 20px;
+            background: #f8f9fa;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .date-input {
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .add-btn, .save-btn, .load-btn, .clear-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .add-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .save-btn {
+            background: #007bff;
+            color: white;
+        }
+
+        .save-btn:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .load-btn {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .load-btn:hover {
+            background: #138496;
+            transform: translateY(-2px);
+        }
+
+        .clear-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .clear-btn:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .weeks-container {
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .week-section {
+            margin-bottom: 40px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .week-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            font-size: 1.3em;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .week-delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .week-delete-btn:hover {
+            background: #c82333;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #495057;
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: top;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .attendee-cell {
+            font-weight: 600;
+            color: #2c3e50;
+            min-width: 150px;
+        }
+
+        .present { background-color: #d4edda !important; }
+        .absent { background-color: #f8d7da !important; }
+        .excused { background-color: #ffeaa7 !important; }
+        .activity { background-color: #fff3cd; }
+        .followup { background-color: #e2d9f3; }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+        }
+
+        .status-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .status-present { background: #28a745; }
+        .status-absent { background: #dc3545; }
+        .status-excused { background: #f39c12; }
+
+        .summary-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .summary-section h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+
+        .attendee-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .attendee-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid #667eea;
+        }
+
+        .attendee-name {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-weight: 500;
+            color: #666;
+        }
+
+        .stat-value {
+            font-weight: 700;
+            font-size: 1.1em;
+            padding: 4px 12px;
+            border-radius: 15px;
+            color: white;
+        }
+
+        .stat-present { background: #28a745; }
+        .stat-excused { background: #f39c12; }
+        .stat-absent { background: #dc3545; }
+
+        .attendance-rate {
+            font-size: 0.9em;
+            color: #666;
+            text-align: center;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        .activities-section {
+            background: #f8f9fa;
+            padding: 30px 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .activities-section h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+
+        .activity-week {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .activity-week-header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 15px 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .activity-delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .activity-delete-btn:hover {
+            background: #c82333;
+        }
+
+        .activity-form {
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .activity-input-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .activity-input-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .activity-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        .add-activity-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            height: fit-content;
+        }
+
+        .add-activity-btn:hover {
+            background: #218838;
+        }
+
+        .activities-list {
+            padding: 20px;
+        }
+
+        .activity-item {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 0 8px 8px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .activity-details {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            color: #856404;
+            margin-bottom: 5px;
+        }
+
+        .activity-description {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .activity-item-delete {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+
+        .activity-item-delete:hover {
+            background: #c82333;
+        }
+
+        .no-activities {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            padding: 20px;
+        }
+
+        .activities-summary-section {
+            background: #e8f5e8;
+            padding: 30px;
+            border-top: 1px solid #d4edda;
+        }
+
+        .activities-summary-section h2 {
+            color: #155724;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+
+        .activity-summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .activity-summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid #28a745;
+        }
+
+        .activity-week-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #155724;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .activity-count {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .activity-count-number {
+            font-size: 2em;
+            font-weight: 700;
+            color: #28a745;
+        }
+
+        .activity-count-label {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .activity-list-summary {
+            font-size: 0.85em;
+            color: #495057;
+        }
+
+        .activity-list-summary ul {
+            margin: 0;
+            padding-left: 15px;
+        }
+
+        .activity-list-summary li {
+            margin-bottom: 5px;
+        }
+
+        .storage-info {
+            background: #e7f3ff;
+            border-left: 4px solid #007bff;
+            padding: 10px 15px;
+            margin: 10px 20px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #004085;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2em; }
+            .controls { flex-direction: column; align-items: stretch; }
+            .legend { flex-direction: column; align-items: center; }
+            table { font-size: 0.85em; }
+            th, td { padding: 10px 8px; }
+            .attendee-summary { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Weekly Event Management Tracker</h1>
+            <p>Track attendance and activities for each weekly event</p>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item legend-present">
+                <div class="status-indicator status-present"></div>
+                Present
+            </div>
+            <div class="legend-item legend-absent">
+                <div class="status-indicator status-absent"></div>
+                Absent
+            </div>
+            <div class="legend-item legend-excused">
+                <div class="status-indicator status-excused"></div>
+                Excused Absence
+            </div>
+            <div class="legend-item legend-activity">🎯 Activities</div>
+            <div class="legend-item legend-followup">🔄 Follow-up</div>
+        </div>
+
+        <div class="controls">
+            <input type="date" id="eventDate" class="date-input">
+            <button onclick="addWeekEntry()" class="add-btn">+ Add New Week</button>
+            <button onclick="saveToStorage()" class="save-btn">💾 Save to Browser</button>
+            <button onclick="loadFromStorage()" class="load-btn">📂 Load from Browser</button>
+            <button onclick="clearStorage()" class="clear-btn">🗑️ Clear Storage</button>
+            <span style="margin-left: auto; color: #666; font-size: 0.9em;">
+                Last saved: <span id="lastSaved">Never</span>
+            </span>
+        </div>
+
+        <div class="storage-info">
+            ℹ️ <strong>Note:</strong> Data is saved to your browser's memory during this session. For permanent storage in your own environment, the code includes localStorage functionality that you can enable.
+        </div>
+
+        <div class="weeks-container" id="weeksContainer">
+            <!-- Week sections will be inserted here -->
+        </div>
+
+        <div class="activities-section">
+            <h2>📋 Additional Activities Tracker</h2>
+            <div id="activitiesContainer">
+                <!-- Activity weeks will be inserted here -->
+            </div>
+        </div>
+
+        <div class="summary-section">
+            <h2>👥 Individual Attendance Summary</h2>
+            <div class="attendee-summary" id="attendeeSummary">
+                <!-- Individual attendee summaries will be inserted here -->
+            </div>
+        </div>
+
+        <div class="activities-summary-section">
+            <h2>📊 Activities Summary</h2>
+            <div class="activity-summary-cards" id="activitiesSummary">
+                <!-- Activities summary will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Regular attendees list - 9 attendees
+        const regularAttendees = [
+            'Marwan El Gaddafi',
+            'Ahmed Altaweel',
+            'Ashraf Alzhrany',
+            'Jawad Salman',
+            'Yaser Haddara',
+            'Ahmed Al-Kahlout',
+            'Mahmoud Harby',
+            'Amr Helmy',
+            'Khamis Al-Labas'
+        ];
+
+        let eventData = [];
+        let additionalActivities = [];
+
+        // In-memory storage for Claude.ai environment
+        let browserStorage = {
+            eventData: [],
+            additionalActivities: [],
+            lastSaved: null
+        };
+
+        // Browser storage functions
+        function saveToStorage() {
+            const allData = {
+                eventData: eventData,
+                additionalActivities: additionalActivities,
+                lastSaved: new Date().toISOString()
+            };
+
+            // In-memory storage for Claude.ai
+            browserStorage = { ...allData };
+
+            // Uncomment the lines below when using in your own environment for persistent localStorage:
+            /*
+            try {
+                localStorage.setItem('weeklyEventTracker', JSON.stringify(allData));
+                console.log('Data saved to localStorage successfully');
+            } catch (error) {
+                console.error('Failed to save to localStorage:', error);
+                alert('Failed to save data to browser storage. Storage may be full.');
+                return;
+            }
+            */
+
+            document.getElementById('lastSaved').textContent = new Date().toLocaleTimeString();
+            alert('Data saved to browser memory successfully!');
+        }
+
+        function loadFromStorage() {
+            let savedData = null;
+
+            // Load from in-memory storage for Claude.ai
+            if (browserStorage.lastSaved) {
+                savedData = browserStorage;
+            }
+
+            // Uncomment the lines below when using in your own environment for persistent localStorage:
+            /*
+            try {
+                const stored = localStorage.getItem('weeklyEventTracker');
+                if (stored) {
+                    savedData = JSON.parse(stored);
+                }
+            } catch (error) {
+                console.error('Failed to load from localStorage:', error);
+                alert('Failed to load data from browser storage.');
+                return;
+            }
+            */
+
+            if (savedData && savedData.eventData) {
+                eventData = savedData.eventData;
+                additionalActivities = savedData.additionalActivities || [];
+                
+                renderWeeks();
+                renderActivities();
+                
+                const saveTime = new Date(savedData.lastSaved).toLocaleTimeString();
+                document.getElementById('lastSaved').textContent = saveTime;
+                alert('Data loaded from browser storage successfully!');
+            } else {
+                alert('No saved data found in browser storage.');
+            }
+        }
+
+        function clearStorage() {
+            if (confirm('Are you sure you want to clear all stored data? This action cannot be undone.')) {
+                // Clear in-memory storage
+                browserStorage = {
+                    eventData: [],
+                    additionalActivities: [],
+                    lastSaved: null
+                };
+
+                // Uncomment the lines below when using in your own environment:
+                /*
+                try {
+                    localStorage.removeItem('weeklyEventTracker');
+                    console.log('localStorage cleared successfully');
+                } catch (error) {
+                    console.error('Failed to clear localStorage:', error);
+                }
+                */
+
+                document.getElementById('lastSaved').textContent = 'Never';
+                alert('Browser storage cleared successfully!');
+            }
+        }
+
+        // Auto-save function (saves automatically on data changes)
+        function autoSave() {
+            saveToStorage();
+        }
+
+        // Initialize with sample data
+        function initializeSampleData() {
+            // Check if there's saved data first
+            if (browserStorage.lastSaved) {
+                loadFromStorage();
+                return;
+            }
+
+            // Week 1
+            const week1Date = '2025-08-13';
+            regularAttendees.forEach((attendee, index) => {
+                eventData.push({
+                    date: week1Date,
+                    attendee: attendee,
+                    status: index < 7 ? 'present' : index === 7 ? 'absent' : 'excused',
+                    excuse: index === 7 ? 'Family emergency' : 
+                           index === 8 ? 'Medical appointment' : '',
+                    activities: '',
+                    followup: ''
+                });
+            });
+
+            // Week 2
+            const week2Date = '2025-08-20';
+            regularAttendees.forEach((attendee, index) => {
+                eventData.push({
+                    date: week2Date,
+                    attendee: attendee,
+                    status: index < 6 ? 'present' : index === 6 ? 'excused' : index === 7 ? 'present' : 'absent',
+                    excuse: index === 6 ? 'Work conference' : 
+                           index === 8 ? 'Personal matter' : '',
+                    activities: '',
+                    followup: ''
+                });
+            });
+            
+            // Sample additional activities
+            additionalActivities = [
+                {
+                    date: '2025-08-13',
+                    title: 'Team Building Exercise',
+                    description: 'Outdoor team building activities and lunch'
+                },
+                {
+                    date: '2025-08-13',
+                    title: 'Technical Training',
+                    description: 'Advanced JavaScript frameworks workshop'
+                },
+                {
+                    date: '2025-08-20',
+                    title: 'Client Presentation',
+                    description: 'Quarterly review presentation to stakeholders'
+                }
+            ];
+            
+            renderWeeks();
+            renderActivities();
+        }
+
+        function renderWeeks() {
+            const weeksContainer = document.getElementById('weeksContainer');
+            weeksContainer.innerHTML = '';
+
+            // Group data by date
+            const weekGroups = {};
+            eventData.forEach(entry => {
+                if (!weekGroups[entry.date]) {
+                    weekGroups[entry.date] = [];
+                }
+                weekGroups[entry.date].push(entry);
+            });
+
+            // Sort dates
+            const sortedDates = Object.keys(weekGroups).sort();
+
+            sortedDates.forEach(date => {
+                const weekSection = document.createElement('div');
+                weekSection.className = 'week-section';
+                
+                const weekData = weekGroups[date];
+                
+                weekSection.innerHTML = `
+                    <div class="week-header">
+                        <span>📅 Week of ${formatDate(date)}</span>
+                        <button class="week-delete-btn" onclick="deleteWeek('${date}')">Delete Week</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Attendee</th>
+                                    <th>Status</th>
+                                    <th>Excuse/Reason</th>
+                                    <th>Activities</th>
+                                    <th>Follow-up Items</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${weekData.map((entry, index) => {
+                                    const globalIndex = eventData.indexOf(entry);
+                                    
+                                    let statusClass, statusIndicator;
+                                    if (entry.status === 'present') {
+                                        statusClass = 'present';
+                                        statusIndicator = '<div class="status-indicator status-present"></div>';
+                                    } else if (entry.status === 'excused') {
+                                        statusClass = 'excused';
+                                        statusIndicator = '<div class="status-indicator status-excused"></div>';
+                                    } else {
+                                        statusClass = 'absent';
+                                        statusIndicator = '<div class="status-indicator status-absent"></div>';
+                                    }
+
+                                    const showExcuseField = entry.status === 'absent' || entry.status === 'excused';
+
+                                    return `
+                                        <tr>
+                                            <td class="attendee-cell">${entry.attendee}</td>
+                                            <td class="${statusClass}">
+                                                ${statusIndicator}
+                                                <select onchange="updateStatus(${globalIndex}, this.value)">
+                                                    <option value="present" ${entry.status === 'present' ? 'selected' : ''}>Present</option>
+                                                    <option value="excused" ${entry.status === 'excused' ? 'selected' : ''}>Excused</option>
+                                                    <option value="absent" ${entry.status === 'absent' ? 'selected' : ''}>Absent</option>
+                                                </select>
+                                            </td>
+                                            <td style="background-color: ${showExcuseField ? '#ffeaa7' : '#f8f9fa'};">
+                                                <textarea onchange="updateField(${globalIndex}, 'excuse', this.value)" 
+                                                        placeholder="${showExcuseField ? 'Enter reason/excuse...' : 'N/A - Present'}"
+                                                        ${!showExcuseField ? 'disabled' : ''}>${entry.excuse || ''}</textarea>
+                                            </td>
+                                            <td class="activity">
+                                                <textarea onchange="updateField(${globalIndex}, 'activities', this.value)" 
+                                                        placeholder="Enter activities...">${entry.activities}</textarea>
+                                            </td>
+                                            <td class="followup">
+                                                <textarea onchange="updateField(${globalIndex}, 'followup', this.value)" 
+                                                        placeholder="Follow-up items...">${entry.followup}</textarea>
+                                            </td>
+                                            <td>
+                                                <button class="delete-btn" onclick="deleteEntry(${globalIndex})">Delete</button>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                
+                weeksContainer.appendChild(weekSection);
+            });
+
+            updateSummary();
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr + 'T00:00:00');
+            return date.toLocaleDateString('en-US', { 
+                weekday: 'short', 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        }
+
+        function addWeekEntry() {
+            const dateInput = document.getElementById('eventDate');
+            if (!dateInput.value) {
+                alert('Please select a date for the event week.');
+                return;
+            }
+
+            // Check if week already exists
+            const existingWeek = eventData.some(entry => entry.date === dateInput.value);
+            if (existingWeek) {
+                alert('A week with this date already exists.');
+                return;
+            }
+
+            regularAttendees.forEach(attendee => {
+                eventData.push({
+                    date: dateInput.value,
+                    attendee: attendee,
+                    status: 'present',
+                    excuse: '',
+                    activities: '',
+                    followup: ''
+                });
+            });
+
+            renderWeeks();
+            dateInput.value = '';
+            autoSave();
+        }
+
+        function deleteWeek(date) {
+            if (confirm('Are you sure you want to delete this entire week?')) {
+                eventData = eventData.filter(entry => entry.date !== date);
+                renderWeeks();
+                renderActivities(); // Re-render activities in case dates change
+                autoSave();
+            }
+        }
+
+        function renderActivities() {
+            const activitiesContainer = document.getElementById('activitiesContainer');
+            activitiesContainer.innerHTML = '';
+
+            // Group activities by date
+            const activityGroups = {};
+            additionalActivities.forEach(activity => {
+                if (!activityGroups[activity.date]) {
+                    activityGroups[activity.date] = [];
+                }
+                activityGroups[activity.date].push(activity);
+            });
+
+            // Get all unique dates from both attendance and activities
+            const allDates = [...new Set([
+                ...eventData.map(entry => entry.date),
+                ...additionalActivities.map(activity => activity.date)
+            ])].sort();
+
+            allDates.forEach(date => {
+                const activities = activityGroups[date] || [];
+                
+                const activityWeek = document.createElement('div');
+                activityWeek.className = 'activity-week';
+                
+                activityWeek.innerHTML = `
+                    <div class="activity-week-header">
+                        <span>🎯 Activities for ${formatDate(date)}</span>
+                        <button class="activity-delete-btn" onclick="deleteActivityWeek('${date}')">Delete All</button>
+                    </div>
+                    <div class="activity-form">
+                        <div class="activity-input-group">
+                            <label class="activity-input-label">Activity Title</label>
+                            <input type="text" class="activity-input" id="activityTitle_${date}" placeholder="Enter activity title...">
+                        </div>
+                        <div class="activity-input-group">
+                            <label class="activity-input-label">Description</label>
+                            <input type="text" class="activity-input" id="activityDesc_${date}" placeholder="Enter activity description...">
+                        </div>
+                        <button class="add-activity-btn" onclick="addActivity('${date}')">Add Activity</button>
+                    </div>
+                    <div class="activities-list">
+                        ${activities.length > 0 ? activities.map((activity, index) => `
+                            <div class="activity-item">
+                                <div class="activity-details">
+                                    <div class="activity-title">${activity.title}</div>
+                                    <div class="activity-description">${activity.description}</div>
+                                </div>
+                                <button class="activity-item-delete" onclick="deleteActivity('${date}', ${index})">Delete</button>
+                            </div>
+                        `).join('') : '<div class="no-activities">No additional activities recorded for this week</div>'}
+                    </div>
+                `;
+                
+                activitiesContainer.appendChild(activityWeek);
+            });
+
+            updateActivitiesSummary();
+        }
+
+        function addActivity(date) {
+            const titleInput = document.getElementById(`activityTitle_${date}`);
+            const descInput = document.getElementById(`activityDesc_${date}`);
+            
+            if (!titleInput.value.trim()) {
+                alert('Please enter an activity title.');
+                return;
+            }
+
+            additionalActivities.push({
+                date: date,
+                title: titleInput.value.trim(),
+                description: descInput.value.trim() || 'No description provided'
+            });
+
+            titleInput.value = '';
+            descInput.value = '';
+            renderActivities();
+            autoSave();
+        }
+
+        function deleteActivity(date, index) {
+            if (confirm('Are you sure you want to delete this activity?')) {
+                const activitiesForDate = additionalActivities.filter(activity => activity.date === date);
+                const activityToDelete = activitiesForDate[index];
+                const globalIndex = additionalActivities.indexOf(activityToDelete);
+                additionalActivities.splice(globalIndex, 1);
+                renderActivities();
+                autoSave();
+            }
+        }
+
+        function deleteActivityWeek(date) {
+            if (confirm('Are you sure you want to delete all activities for this week?')) {
+                additionalActivities = additionalActivities.filter(activity => activity.date !== date);
+                renderActivities();
+                autoSave();
+            }
+        }
+
+        function updateStatus(index, status) {
+            eventData[index].status = status;
+            if (status === 'present') {
+                eventData[index].excuse = '';
+            }
+            renderWeeks();
+            updateSummary();
+            renderActivities();
+            autoSave();
+        }
+
+        function updateField(index, field, value) {
+            eventData[index][field] = value;
+            autoSave();
+        }
+
+        function deleteEntry(index) {
+            if (confirm('Are you sure you want to delete this entry?')) {
+                eventData.splice(index, 1);
+                renderWeeks();
+                renderActivities(); // Re-render activities in case dates change
+                autoSave();
+            }
+        }
+
+        function updateSummary() {
+            const attendeeSummary = document.getElementById('attendeeSummary');
+            attendeeSummary.innerHTML = '';
+
+            regularAttendees.forEach(attendee => {
+                const attendeeData = eventData.filter(entry => entry.attendee === attendee);
+                const presentCount = attendeeData.filter(entry => entry.status === 'present').length;
+                const absentCount = attendeeData.filter(entry => entry.status === 'absent').length;
+                const excusedCount = attendeeData.filter(entry => entry.status === 'excused').length;
+                const totalCount = attendeeData.length;
+                const attendanceRate = totalCount > 0 ? Math.round((presentCount / totalCount) * 100) : 0;
+
+                const attendeeCard = document.createElement('div');
+                attendeeCard.className = 'attendee-card';
+                attendeeCard.innerHTML = `
+                    <div class="attendee-name">${attendee}</div>
+                    <div class="stats-row">
+                        <span class="stat-label">Present:</span>
+                        <span class="stat-value stat-present">${presentCount}</span>
+                    </div>
+                    <div class="stats-row">
+                        <span class="stat-label">Excused:</span>
+                        <span class="stat-value stat-excused">${excusedCount}</span>
+                    </div>
+                    <div class="stats-row">
+                        <span class="stat-label">Absent:</span>
+                        <span class="stat-value stat-absent">${absentCount}</span>
+                    </div>
+                    <div class="attendance-rate">
+                        Attendance Rate: ${attendanceRate}% (${presentCount}/${totalCount})
+                    </div>
+                `;
+                attendeeSummary.appendChild(attendeeCard);
+            });
+        }
+
+        function updateActivitiesSummary() {
+            const activitiesSummary = document.getElementById('activitiesSummary');
+            activitiesSummary.innerHTML = '';
+
+            // Group activities by date
+            const activityGroups = {};
+            additionalActivities.forEach(activity => {
+                if (!activityGroups[activity.date]) {
+                    activityGroups[activity.date] = [];
+                }
+                activityGroups[activity.date].push(activity);
+            });
+
+            // Sort dates
+            const sortedDates = Object.keys(activityGroups).sort();
+
+            if (sortedDates.length === 0) {
+                activitiesSummary.innerHTML = '<div style="text-align: center; color: #6c757d; font-style: italic;">No additional activities recorded yet</div>';
+                return;
+            }
+
+            sortedDates.forEach(date => {
+                const activities = activityGroups[date];
+                
+                const summaryCard = document.createElement('div');
+                summaryCard.className = 'activity-summary-card';
+                summaryCard.innerHTML = `
+                    <div class="activity-week-title">${formatDate(date)}</div>
+                    <div class="activity-count">
+                        <div class="activity-count-number">${activities.length}</div>
+                        <div class="activity-count-label">${activities.length === 1 ? 'Activity' : 'Activities'}</div>
+                    </div>
+                    <div class="activity-list-summary">
+                        <ul>
+                            ${activities.map(activity => `<li><strong>${activity.title}</strong>${activity.description !== 'No description provided' ? ': ' + activity.description : ''}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+                activitiesSummary.appendChild(summaryCard);
+            });
+        }
+
+        // Initialize the tracker with sample data
+        initializeSampleData();
+
+        // Set today's date as default
+        document.getElementById('eventDate').value = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+</html>
